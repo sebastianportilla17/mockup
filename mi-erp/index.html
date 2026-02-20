@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta http-equiv="Cache-Control" content="no-store"/>
+  <title>NexusCRM — Iniciar Sesión</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="css/login.css"/>
+</head>
+<body>
+
+<main class="login-page">
+
+  <section class="brand-panel" aria-hidden="true">
+    <div class="brand-logo">
+      <div class="brand-logo-icon">🚀</div>
+      <div>
+        <div class="brand-logo-name">NexusCRM</div>
+        <span class="brand-logo-sub">Enterprise ERP</span>
+      </div>
+    </div>
+    <div class="brand-content">
+      <h1 class="brand-headline">
+        Impulsa tus ventas con<br><span>inteligencia comercial</span>
+      </h1>
+      <p class="brand-desc">
+        La plataforma ERP diseñada para equipos de marketing y ventas que quieren
+        convertir más leads, gestionar campañas y cerrar negocios más rápido.
+      </p>
+      <div class="brand-stats">
+        <div class="stat-card">
+          <div class="stat-icon si-blue">📈</div>
+          <div><div class="stat-val">+247%</div><div class="stat-lbl">Incremento en conversión promedio</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon si-green">💰</div>
+          <div><div class="stat-val">$148K</div><div class="stat-lbl">Ingresos proyectados este mes</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon si-purple">🎯</div>
+          <div><div class="stat-val">32.4%</div><div class="stat-lbl">Tasa de cierre del equipo</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="brand-footer">© 2025 NexusCRM · Todos los derechos reservados</div>
+  </section>
+
+  <section class="form-panel">
+    <div class="form-wrapper">
+      <div class="form-hdr">
+        <h2 class="form-title">Bienvenido de vuelta</h2>
+        <p class="form-sub">Ingresa tus credenciales para acceder al panel.</p>
+      </div>
+
+      <div id="login-alert" class="login-alert" role="alert" aria-live="polite"></div>
+
+      <form id="login-form" class="login-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="email">Correo electrónico</label>
+          <div class="input-wrap">
+            <span class="input-icon">✉️</span>
+            <input type="email" id="email" class="form-control"
+                   placeholder="tu@empresa.com" autocomplete="email" aria-required="true"/>
+          </div>
+          <span id="email-error" class="form-error">⚠️ <span></span></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Contraseña</label>
+          <div class="input-wrap">
+            <span class="input-icon">🔒</span>
+            <input type="password" id="password" class="form-control"
+                   placeholder="••••••••" autocomplete="current-password"
+                   aria-required="true" style="padding-right:44px"/>
+            <button type="button" id="pwd-toggle" class="pwd-toggle" aria-label="Mostrar contraseña">👁</button>
+          </div>
+          <span id="password-error" class="form-error">⚠️ <span></span></span>
+        </div>
+
+        <div class="form-opts">
+          <label class="cb-label">
+            <input type="checkbox" id="remember"/> Recordarme 7 días
+          </label>
+          <a href="#" class="forgot"
+             onclick="alert('Contacta a tu administrador para restablecer tu contraseña.');return false">
+            ¿Olvidaste tu contraseña?
+          </a>
+        </div>
+
+        <button type="submit" id="btn-login" class="btn btn-primary btn-login">
+          <span class="btn-txt">Iniciar Sesión →</span>
+          <div class="btn-loader"></div>
+        </button>
+      </form>
+
+      <div class="divider"></div>
+
+      <div class="demo-box">
+        <strong>🔑 Credenciales de demo</strong>
+        <div style="margin-top:6px">Email: <code>admin@nexuscrm.com</code></div>
+        <div style="margin-top:4px">Contraseña: <code>Admin2024!</code></div>
+        <button class="demo-fill" id="demo-fill">→ Autocompletar credenciales demo</button>
+      </div>
+
+      <p style="text-align:center;margin-top:var(--s6);font-size:.8rem;color:var(--text-m)">
+        ¿Sin cuenta? <a href="#" style="color:var(--accent);font-weight:500"
+          onclick="alert('Solicita acceso a tu administrador.');return false">Solicitar acceso</a>
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<script src="js/auth.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.redirectIfAuthenticated('dashboard.html');
+
+  const form    = document.getElementById('login-form');
+  const emailEl = document.getElementById('email');
+  const passEl  = document.getElementById('password');
+  const alertEl = document.getElementById('login-alert');
+  const btnEl   = document.getElementById('btn-login');
+
+  function fieldError(id, msg) {
+    const el = document.getElementById(id);
+    const sp = document.querySelector(`#${id}-error span`);
+    const er = document.getElementById(`${id}-error`);
+    el.classList.add('error');
+    if (sp) sp.textContent = msg;
+    if (er) er.style.display = 'flex';
+  }
+  function clearError(id) {
+    document.getElementById(id)?.classList.remove('error');
+    const er = document.getElementById(`${id}-error`);
+    if (er) er.style.display = 'none';
+  }
+  function showAlert(msg, type) {
+    alertEl.className = `login-alert alert-${type}`;
+    alertEl.innerHTML = (type==='error'?'⚠️':'✅') + ' ' + msg;
+  }
+  function hideAlert() { alertEl.className = 'login-alert'; alertEl.innerHTML = '' }
+
+  emailEl.addEventListener('input', () => { clearError('email'); hideAlert() });
+  passEl.addEventListener('input',  () => { clearError('password'); hideAlert() });
+  emailEl.addEventListener('blur', () => {
+    if (emailEl.value && !Auth.isValidEmail(emailEl.value))
+      fieldError('email', 'Ingresa un email válido');
+  });
+
+  document.getElementById('pwd-toggle').addEventListener('click', function() {
+    const isText = passEl.type === 'text';
+    passEl.type = isText ? 'password' : 'text';
+    this.textContent = isText ? '👁' : '🙈';
+  });
+
+  document.getElementById('demo-fill').addEventListener('click', () => {
+    emailEl.value = 'admin@nexuscrm.com';
+    passEl.value  = 'Admin2024!';
+    clearError('email'); clearError('password'); hideAlert();
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearError('email'); clearError('password'); hideAlert();
+
+    const email    = emailEl.value.trim();
+    const password = passEl.value;
+    const remember = document.getElementById('remember').checked;
+
+    let ok = true;
+    if (!email)                          { fieldError('email', 'El email es obligatorio'); ok = false }
+    else if (!Auth.isValidEmail(email))  { fieldError('email', 'Ingresa un email válido'); ok = false }
+    if (!password)                       { fieldError('password', 'La contraseña es obligatoria'); ok = false }
+    else if (password.length < 6)        { fieldError('password', 'Mínimo 6 caracteres'); ok = false }
+    if (!ok) return;
+
+    btnEl.classList.add('loading');
+    btnEl.disabled = true;
+
+    try {
+      const user = await Auth.mockAuth(email, password);
+      if (user) {
+        Auth.createSession(user, remember);
+        showAlert(`¡Bienvenido, ${user.name}! Redirigiendo...`, 'success');
+        setTimeout(() => window.location.replace('dashboard.html'), 900);
+      } else {
+        btnEl.classList.remove('loading');
+        btnEl.disabled = false;
+        showAlert('Email o contraseña incorrectos.', 'error');
+        passEl.value = '';
+        form.classList.add('shake');
+        setTimeout(() => form.classList.remove('shake'), 500);
+      }
+    } catch {
+      btnEl.classList.remove('loading');
+      btnEl.disabled = false;
+      showAlert('Error de conexión. Intenta de nuevo.', 'error');
+    }
+  });
+});
+</script>
+</body>
+</html>
